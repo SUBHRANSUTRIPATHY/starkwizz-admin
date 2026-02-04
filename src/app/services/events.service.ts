@@ -5,7 +5,7 @@ import { DateUtilService } from '../common/util/date-util.service';
 import { UserRank } from '../model/calculate-rank';
 import { FirebaseCollection } from '../model/comman/firebase-collection';
 import { Events } from '../model/events';
-import { Cities, District, School, State } from '../model/state';
+import { Cities, District, Institute, School, State } from '../model/state';
 
 @Injectable({
     providedIn: 'root'
@@ -263,6 +263,19 @@ export class EventsService {
         return school;
     }
 
+    populateInstituteData(data) {
+        let institute: Institute = new Institute();
+
+        institute.id = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        institute.displayName = data.name;
+        institute.name = data.name.toLocaleLowerCase();
+        institute.stateid = data.stateDetails.id;
+        institute.districtid = data.districtDetails.id;
+        institute.cityid = data.schoolDetails.id;
+        institute.board = data.boardDetails.displayName
+        return institute;
+    }
+
 
     setDataToStateCollection(state) {
         return this.firestore.collection('state').doc(state.id)
@@ -282,6 +295,11 @@ export class EventsService {
     setDataToSchoolCollection(school) {
         return this.firestore.collection('school').doc(school.id)
             .set(JSON.parse(JSON.stringify(school)), { merge: true });
+    }
+
+    setDataToInstituteCollection(institute) {
+        return this.firestore.collection('institute').doc(institute.id)
+            .set(JSON.parse(JSON.stringify(institute)), { merge: true });
     }
 
     setDataToEClassCollection(eclass) {

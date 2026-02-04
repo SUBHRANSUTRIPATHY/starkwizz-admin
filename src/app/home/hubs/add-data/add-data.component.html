@@ -14,7 +14,7 @@
   <div class="content modal-inner">
     <form name="newForm" #newForm="ngForm" autocomplete="off">
 
-      <ion-row *ngIf = "tabValue =='SCHOOLS'">
+      <ion-row *ngIf = "tabValue =='SCHOOLS' || tabValue =='INSTITUTE'">
         <ion-col size ="12">
           <div class="custom-input">
           <ion-select  placeholder="Board" mode="ios" (ionChange)="selectBoard($event)">
@@ -24,7 +24,7 @@
         </ion-col>
       </ion-row>
       
-      <ion-row *ngIf = "tabValue =='DISTRICT' || tabValue =='CITIES' || tabValue =='SCHOOLS'">
+      <ion-row *ngIf = "tabValue =='DISTRICT' || tabValue =='CITIES' || tabValue =='SCHOOLS' || tabValue =='INSTITUTE'">
         <ion-col size ="12">
           <div class="custom-input">
           <ion-select placeholder="State" mode="ios" (ionChange)="selectState($event)">
@@ -34,7 +34,7 @@
         </ion-col>
       </ion-row>
 
-      <ion-row *ngIf = "tabValue =='CITIES' || tabValue =='SCHOOLS'">
+      <ion-row *ngIf = "tabValue =='CITIES' || tabValue =='SCHOOLS' || tabValue =='INSTITUTE'">
         <ion-col size ="12">
           <div class="custom-input">
           <ion-select  placeholder="District" mode="ios" (ionChange)="selectDistrict($event)">
@@ -44,7 +44,7 @@
         </ion-col>
       </ion-row>
 
-      <ion-row *ngIf = "tabValue =='SCHOOLS'">
+      <ion-row *ngIf = "tabValue =='SCHOOLS' || tabValue =='INSTITUTE'">
         <ion-col size ="12">
           <div class="custom-input">
           <ion-select  placeholder="Cities" mode="ios" (ionChange)="selectSchool($event)">

@@ -20,10 +20,11 @@ export class LocationComponent implements OnInit {
   @Input() data: any;
   type: string;
   tabValue = 'STATE';
-  states: any[];
-  district: any[];
-  cities: any[];
-  schools: any[];
+  states: any[] = [];
+  district: any[] = [];
+  cities: any[] = [];
+  schools: any[] = [];
+  institutes: any[] = [];
   newData: string;
   isTabChange: boolean = false;
   allStateDetails: any[] = [];
@@ -69,12 +70,22 @@ export class LocationComponent implements OnInit {
     if (this.tabValue === "STATE") {
       this.getAllStates();
     }
+    if (this.tabValue === "INSTITUTE") {
+      this.getAllInstitutes();
+    }
   }
 
   getAllStates() {
     this.states = [];
     this.firestore.collection(FirebaseCollection.STATE).valueChanges().subscribe((state) => {
       this.states = state;
+    });
+  }
+
+  getAllInstitutes() {
+    this.institutes = [];
+    this.firestore.collection(FirebaseCollection.INSTITUTE).valueChanges().subscribe((institute) => {
+      this.institutes = institute;
     });
   }
 
@@ -119,6 +130,12 @@ export class LocationComponent implements OnInit {
             this.presentToast(`${this.tabValue} Added Successfully !!! `);
           });
         }
+        else if (result.data.tabValue == 'INSTITUTE') {
+          let institute = this.eventsService.populateInstituteData(result.data);
+          this.eventsService.setDataToInstituteCollection(institute).then(() => {
+            this.presentToast(`${this.tabValue} Added Successfully !!! `);
+          });
+        }
       }
     });
   }
@@ -137,6 +154,9 @@ export class LocationComponent implements OnInit {
         break;
       case "SCHOOLS":
         collectionName = FirebaseCollection.SCHOOL;
+        break;
+      case "INSTITUTE":
+        collectionName = FirebaseCollection.INSTITUTE;
         break;
       default:
         collectionName = "";
@@ -185,6 +205,12 @@ export class LocationComponent implements OnInit {
                 const index = this.schools.findIndex(ps => ps.id == data.id);
                 if (index != -1) {
                   this.schools.splice(index, 1);
+                }
+              }
+              if (this.tabValue == 'INSTITUTE') {
+                const index = this.institutes.findIndex(ps => ps.id == data.id);
+                if (index != -1) {
+                  this.institutes.splice(index, 1);
                 }
               }
             } else {
@@ -261,6 +287,9 @@ export class LocationComponent implements OnInit {
         return 0;
       });
     });
+    if (this.tabValue === 'INSTITUTE') {
+      this.searchInstitutes();
+    }
   }
 
   selectDistrict(event) {
@@ -278,9 +307,15 @@ export class LocationComponent implements OnInit {
         return 0;
       });
     });
+    if (this.tabValue === 'INSTITUTE') {
+      this.searchInstitutes();
+    }
   }
   selectCities(event) {
-    this.cityId = event.detail.value.id
+    this.cityId = event.detail.value.id;
+    if (this.tabValue === 'INSTITUTE') {
+      this.searchInstitutes();
+    }
   }
 
   async searchDistrict() {
@@ -386,6 +421,24 @@ export class LocationComponent implements OnInit {
 
   }
 
+  searchInstitutes() {
+    this.loadingService.present();
+    this.firestore.collection(FirebaseCollection.INSTITUTE).valueChanges().subscribe((institutes: any[]) => {
+      this.institutes = institutes.filter(inst => {
+        let match = true;
+        if (this.stateId) match = match && inst.stateid === this.stateId;
+        if (this.districtId) match = match && inst.districtid === this.districtId;
+        if (this.cityId) match = match && inst.cityid === this.cityId;
+        return match;
+      });
+      this.institutes = this.institutes.sort((a, b) => {
+        if (a.displayName.toLowerCase() > b.displayName.toLowerCase()) return 1;
+        if (a.displayName.toLowerCase() < b.displayName.toLowerCase()) return -1;
+        return 0;
+      });
+    });
+  }
+
 
   selectSchoolForEvent(event, data) {
     let index = this.schools.findIndex(schl => schl.id === data.id);
@@ -461,6 +514,9 @@ export class LocationComponent implements OnInit {
         if (this.tabValue == 'SCHOOLS' && uploadfor == 'LOCATION') {
           this.schools = records;
         }
+        if (this.tabValue == 'INSTITUTE' && uploadfor == 'LOCATION') {
+          this.institutes = records;
+        }
       }
     });
   }
@@ -490,6 +546,13 @@ export class LocationComponent implements OnInit {
     if (this.tabValue == 'SCHOOLS') {
       this.schools.forEach(school => {
         this.firestore.collection(FirebaseCollection.SCHOOL).doc(school.id).set(school, { merge: true });
+      });
+      this.presentToast(`${this.tabValue} Saved Successfully !!! `);
+      this.actionType = '';
+    }
+    if (this.tabValue == 'INSTITUTE') {
+      this.institutes.forEach(institute => {
+        this.firestore.collection(FirebaseCollection.INSTITUTE).doc(institute.id).set(institute, { merge: true });
       });
       this.presentToast(`${this.tabValue} Saved Successfully !!! `);
       this.actionType = '';

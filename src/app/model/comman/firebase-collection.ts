@@ -17,6 +17,7 @@ export class FirebaseCollection {
     public static DISTRICT = 'district';
     public static CITIES = 'cities';
     public static SCHOOL = 'school';
+    public static INSTITUTE = 'institute';
     public static ECLASS = 'eclass';
     public static all_rank = 'user_event_all_ranks';
     public static city_rank = 'user_event_city_ranks';

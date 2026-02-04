@@ -27,3 +27,13 @@ export class School{
     name: string;
     stateid: string;
 }
+
+export class Institute{
+    id: string
+    board: string
+    displayName: string
+    districtid: string
+    name: string;
+    stateid: string;
+    cityid: string;
+}
